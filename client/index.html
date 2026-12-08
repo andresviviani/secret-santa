@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa fratelli</title>
+<title>Secret Santa</title>
 <meta name="claude:search" content="A Secret Santa organizer staged as a journey through Santa's village on a snowy night: scrolling pans past mountains, glowing cottages, the elves' workshop, the reindeer stable and Santa's house while his sleigh and reindeer fly across the sky. The organizer runs a swirling draw and sends private WhatsApp links; each link opens a wax-sealed envelope that cracks, glows and drops the recipient's name in gold with confetti. Also known as a gift exchange, Amigo Secreto or name draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Nunito+Sans:wght@400;700;800&display=swap">
@@ -15,8 +15,8 @@
    LAYOUT: one centred column, max 680px, stops spaced along the scroll; the village lives fixed at the bottom. */
 :root{color-scheme:dark;--night:#04110d;--ink:#f6f1e6;--mute:#b9c7c1;--gold:#f2c35b;--gold2:#fff0b8;--red:#d2323a;--glass:rgba(5,22,17,.8);--line:rgba(255,255,255,.15)}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--night)}
-body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:38vh;background:radial-gradient(120% 70% at 50% 0%,#12382b 0%,#071a14 55%,var(--night) 100%) fixed}
+html{background:var(--night);overflow-x:hidden}
+body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;min-height:100vh;padding-bottom:38vh;background:radial-gradient(120% 70% at 50% 0%,#12382b 0%,#071a14 55%,var(--night) 100%) fixed}
 h1,h2{font-family:Cinzel,Georgia,serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:22px}
 .wrap{max-width:680px;margin:0 auto;position:relative}
@@ -50,6 +50,7 @@ label{font-weight:700;font-size:14px;display:block;margin-bottom:4px;color:var(-
 .aurora i:nth-child(3){left:15vw;top:14vh;width:50vw;background:radial-gradient(closest-side,rgba(200,120,255,.25),transparent);animation-duration:22s}
 @keyframes drift{100%{transform:translate(12vw,4vh) scale(1.25) rotate(6deg)}}
 .moon{position:fixed;right:5vw;top:14px;width:42px;height:42px;border-radius:50%;z-index:1;background:radial-gradient(circle at 35% 35%,#fffbe8,#f1e3b0 60%,#d8c27e);box-shadow:0 0 40px 12px rgba(255,240,190,.25),0 0 120px 40px rgba(255,240,190,.08)}
+.world{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 .layer{position:fixed;left:0;bottom:0;pointer-events:none;will-change:transform}
 .layer svg{display:block}
 #far{z-index:2}#mid{z-index:4}#near{z-index:5}
@@ -73,10 +74,12 @@ label{font-weight:700;font-size:14px;display:block;margin-bottom:4px;color:var(-
 </style>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="moon" aria-hidden="true"></div>
+<div class="world" aria-hidden="true">
 <div class="layer" id="far" aria-hidden="true"></div>
 <div class="sleigh" id="sleigh" aria-hidden="true"></div>
 <div class="layer" id="mid" aria-hidden="true"></div>
 <div class="layer" id="near" aria-hidden="true"></div>
+</div>
 <div class="flakes" id="flakes" aria-hidden="true"></div>
 <div class="trail" aria-hidden="true"><i id="trailFill"></i></div>
 
@@ -89,7 +92,7 @@ label{font-weight:700;font-size:14px;display:block;margin-bottom:4px;color:var(-
 @keyframes nudge{50%{transform:translateY(6px)}}
 </style>
 <header class="top band"><div class="wrap">
-  <h1 id="title">Secret Santa dei fratelli</h1>
+  <h1 id="title">Secret Santa</h1>
   <p id="sub">Benvenuti al villaggio di Babbo Natale.</p>
 </div></header>
 
@@ -330,8 +333,9 @@ const stop=(sign,title,body,pop)=>`<section class="stop rv"${pop?' data-pop="1"'
 /* ---------- state ---------- */
 const SK='ss-fratelli-v1';
 let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}
-if(!S)S={title:'Secret Santa dei fratelli',budget:'10–15 €',date:'Sabato 26 dicembre, ore 14:00 italiane',link:BASE,people:Array.from({length:10},()=>({n:'',c:'',p:''})),draw:null,sent:{}};
+if(!S)S={title:'Secret Santa',budget:'10–15 €',date:'Sabato 26 dicembre, ore 14:00 italiane',link:BASE,people:Array.from({length:10},()=>({n:'',c:'',p:''})),draw:null,sent:{}};
 if(!S.link)S.link=BASE;
+if(S.title==='Secret Santa dei fratelli')S.title='Secret Santa';
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 function ask(t,p,ok,fn){$('dlgT').textContent=t;$('dlgP').textContent=p;$('dlgOk').textContent=ok;const d=$('dlg');$('dlgOk').onclick=()=>{d.close();fn()};$('dlgNo').onclick=()=>d.close();try{d.showModal()}catch(e){fn()}}
 const HOSTED=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
