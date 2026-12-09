@@ -335,8 +335,8 @@ const SK='ss-fratelli-v1';
 let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}
 if(!S)S={title:'Secret Santa',budget:'10–15 €',date:'Sabato 26 dicembre, ore 14:00 italiane',link:BASE,people:Array.from({length:10},()=>({n:'',c:'',p:''})),draw:null,sent:{}};
 if(!S.link)S.link=BASE;
-if(S.title==='Secret Santa dei fratelli')S.title='Secret Santa';
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+if(!S.title||/fratell/i.test(S.title)){S.title='Secret Santa';save()}
 function ask(t,p,ok,fn){$('dlgT').textContent=t;$('dlgP').textContent=p;$('dlgOk').textContent=ok;const d=$('dlg');$('dlgOk').onclick=()=>{d.close();fn()};$('dlgNo').onclick=()=>d.close();try{d.showModal()}catch(e){fn()}}
 const HOSTED=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
 const baseUrl=()=>HOSTED?location.origin+location.pathname:BASE;
@@ -407,7 +407,7 @@ function renderRev(tok){
  let o;try{o=dec(tok)}catch(e){o=null}
  const b=$('revBody');
  if(!o){b.innerHTML=stop('Ufficio postale','Link non valido','<p>Questo link segreto non si legge bene. Chiedi a chi ha fatto il sorteggio di rimandartelo.</p>');watch(b);return}
- $('title').textContent=o.t||'Secret Santa';$('sub').textContent=`Ciao ${o.g}! Il Polo Nord ti ha mandato una lettera sigillata.`;
+ if(!o.t||/fratell/i.test(o.t))o.t='Secret Santa';$('title').textContent=o.t||'Secret Santa';$('sub').textContent=`Ciao ${o.g}! Il Polo Nord ti ha mandato una lettera sigillata.`;
  const tips=TIPS[o.c]||TIPS.xx,where=o.c&&C[o.c]&&o.c!=='xx'?C[o.c]:'';
  const letters=Array.from(o.r).map((ch,i)=>`<span style="--d:${i}">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('');
  const starP='<path fill="#ffd9d0" d="M12 2l2.6 6.6L21 9.3l-5 4.6 1.5 7.1L12 17.4 6.5 21l1.5-7.1-5-4.6 6.4-.7z"/>';
